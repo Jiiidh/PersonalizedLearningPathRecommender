@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Personalized Learning Path Recommender</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; }
+    label { display:block; margin-top:10px; }
+    input[type=range] { width:100%; }
+    button { margin-top:15px; padding:10px 15px; }
+    .result { margin-top:20px; padding:15px; border:1px solid #ddd; background:#f9f9f9; }
+  </style>
+</head>
+<body>
+  <h2>Personalized Learning Path Recommender</h2>
+  <p>Set your skill levels (0-5) and goal, then click Recommend.</p>
+  <label>Python: <input id="python" type="range" min="0" max="5" value="3"><span id="pyval">3</span></label>
+  <label>ML: <input id="ml" type="range" min="0" max="5" value="2"><span id="mlval">2</span></label>
+  <label>Web: <input id="web" type="range" min="0" max="5" value="3"><span id="webval">3</span></label>
+  <label>DB: <input id="db" type="range" min="0" max="5" value="2"><span id="dbval">2</span></label>
+  <label>Goal:
+    <select id="goal">
+      <option value="job">Job</option>
+      <option value="research">Research</option>
+      <option value="internship">Internship</option>
+    </select>
+  </label>
+  <button id="go">Recommend</button>
+  <div class="result" id="result">Recommendation will appear here.</div>
+
+  <script>
+    function updateVal(id, spanId) {
+      document.getElementById(spanId).innerText = document.getElementById(id).value;
+    }
+    ['python','ml','web','db'].forEach(function(id){ document.getElementById(id).addEventListener('input', function(){ updateVal(id, id+'val'); }); });
+    document.getElementById('go').addEventListener('click', async function(){
+      const payload = {
+        python: document.getElementById('python').value,
+        ml: document.getElementById('ml').value,
+        web: document.getElementById('web').value,
+        db: document.getElementById('db').value,
+        goal: document.getElementById('goal').value
+      };
+      const res = await fetch('/recommend', {
+        method:'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById('result').innerText = data.recommendation || JSON.stringify(data);
+    });
+  </script>
+</body>
+</html>
